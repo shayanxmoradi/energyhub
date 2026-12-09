@@ -1,4 +1,4 @@
-# Prepared locally; NOT executed by a GitLab runner (see docs/tasks/EH-001.md).
+# Docker-free CI; recorded remote evidence is in docs/tasks/EH-001.md.
 # Docker-free by owner decision (2026-12-09): privileged runners are avoided, so this job runs
 # formatting and the Docker-free tests only. Integration tests (Testcontainers) run locally with
 # `./gradlew check`; they are not covered by CI.
