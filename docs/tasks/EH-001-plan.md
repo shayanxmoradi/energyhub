@@ -24,7 +24,7 @@ scripts/init-local-env.sh  generates the ignored .env with a random DB password
 | Modules | Package root `dev.energyhub`; each direct sub-package is a Spring Modulith module. No application module exists yet; `metering` arrives in EH-002 | No empty scaffolding for future modules |
 | Boundary checks | `ApplicationModules.of(EnergyHubApplication::class).verify()` on real code, plus fixtures under a separate root (`archfixtures`) that contain a forbidden internal access and a cycle; tests assert verification rejects them with the specific violation | Real code is currently trivially valid, so the fixtures are what proves the check can fail |
 | Database | PostgreSQL 18.7 (alpine) pinned by digest; Flyway with `flyway-database-postgresql`; JDBC only (no JPA before EH-002); `V1` creates the `metering` schema and no tables | Schema-per-module ownership follows ADR-002. V1 is permanent history, so it contains only that decision |
-| Config | `application.yaml` reads `ENERGYHUB_DB_*` placeholders, password has no default; optional `.env` import for local runs; Compose reads the same `.env` | One local secrets file, ignored by Git; startup fails fast when the password is missing |
+| Config | `application.yaml` reads `ENERGYHUB_DB_*` placeholders, password has no default; optional `.env` import for local runs; Compose reads the same `.env` | One local secrets file, ignored by Git; missing placeholders surface as a database authentication failure rather than a configuration error |
 | Actuator | Only `health` exposed, no details, probes enabled | No information disclosure before authentication exists (EH-006) |
 | Tests | `test` suite: no Docker (architecture). `integrationTest` suite: Testcontainers, real HTTP health call, Flyway history assertions, endpoint-exposure checks. `check` runs both | Fast local feedback and a clear Docker boundary |
 | Static checks | Spotless + ktlint (format and lint), Kotlin warnings as errors, dependency locking | detekt has no stable release for Kotlin 2.3 (latest stable 1.23.8 targets Kotlin 2.0), so it is deferred, not skipped silently |
@@ -41,4 +41,4 @@ Each EH-001 acceptance criterion maps to a command in the verification evidence 
 
 ## Status rule
 
-The task stays in `REVIEW` until the first remote CI pipeline result is recorded and the owner accepts it.
+Historical plan: EH-001 is now DONE; see EH-001.md for actual evidence and review status.

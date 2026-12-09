@@ -8,7 +8,7 @@ Personas: a customer viewing their own meters and estimates; a simulator submitt
 
 ## First vertical slice (v0.1)
 
-- Create a synthetic meter associated with a synthetic customer reference. Initially seed a small deterministic fixture; do not build a customer CRUD platform yet.
+- Create a synthetic meter associated with a synthetic customer reference. Use deterministic local-demo fixtures with stable identifiers, explicitly enabled and excluded from production by default. Meter registration and management APIs are out of scope for EH-002.
 - Accept interval readings through REST. Query a meter's submitted reading history with stable ordering and bounded pagination.
 - Estimate cost with a versioned fixed synthetic tariff. Return a labelled estimate, currency, tariff reference and calculation period. No invoices or money movement.
 - Provide an OpenAPI contract, error responses, health checks and a local reproducible startup.
@@ -28,11 +28,13 @@ v0.2: asynchronous processing with durable outbox, worker, state, retries and DL
 
 ## REST contract baseline
 
-Proposed paths to be formalized in EH-002:
+Proposed reading paths to be formalized in EH-002:
 - `POST /api/v1/meters/{meterId}/readings`: create a durable reading submission. `201 Created` with Location for new submissions, `200 OK` with current resource for identical replay, `409 Conflict` for incompatible reuse or overlap, validation error for malformed/invalid payload. Creation means the submission exists, not that processing finished. v0.1 may process inline; v0.2 preserves this contract while moving processing to the worker.
 - `GET /api/v1/meters/{meterId}/readings/{readingId}`: read submission and processing state.
 - `GET /api/v1/meters/{meterId}/readings`: paginated history, bounded filters.
-- `GET /api/v1/meters/{meterId}/cost-estimate`: estimated energy cost for a bounded time range. Document whether pending records are excluded; default to processed readings only.
+Unknown meter identifiers return `404 Not Found`; reading submissions never create meters implicitly.
+
+EH-003 owns the tariff model and `GET /api/v1/meters/{meterId}/cost-estimate`: estimated energy cost for a bounded time range. Document whether pending records are excluded; default to processed readings only.
 
 Use consistent RFC 9457-style problem details without internals. Exact DTO and schema definitions live in versioned contracts/code; review changes before breaking consumers. GraphQL later serves read aggregates, not duplicate mutation paths.
 
