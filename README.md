@@ -2,7 +2,7 @@
 
 A personal, AI-assisted engineering project exploring reliable energy metering, tariff estimation and external integrations. Built incrementally as a production-minded reference system, not an actual utility billing system or an implementation of any employer's internal software.
 
-**Status: EH-001 foundation in review.** A runnable Kotlin/Spring Boot skeleton with PostgreSQL, Flyway, a health endpoint and enforced module checks exists locally. There are no product features, remote CI runs, deployments or benchmarks yet. See [current status](PROJECT_STATUS.md).
+**Status: EH-001 foundation done.** A runnable Kotlin/Spring Boot skeleton with PostgreSQL, Flyway, a health endpoint and enforced module checks exists, with a passing Docker-free GitLab pipeline. There are no product features, deployments or benchmarks yet. See [current status](PROJECT_STATUS.md).
 
 ## Start here
 

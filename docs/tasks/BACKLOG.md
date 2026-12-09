@@ -1,10 +1,10 @@
 # Implementation backlog
 
-EH-001 is in REVIEW (implemented locally, awaiting owner acceptance); EH-002 stays PLANNED until the owner accepts it. A task becomes READY when its prerequisites are done and the owner accepts scope. The roadmap is not proof of completion. Materially revise task estimates/criteria before execution, not after declaring done.
+EH-001 is DONE; EH-002 stays PLANNED until the owner accepts its scope. A task becomes READY when its prerequisites are done and the owner accepts scope. The roadmap is not proof of completion. Materially revise task estimates/criteria before execution, not after declaring done.
 
 | ID | Milestone | Outcome | Prerequisite | State |
 |---|---|---|---|---|
-| [EH-001](EH-001.md) | v0.1 | Build, module verification, local runtime skeleton | Foundation | REVIEW |
+| [EH-001](EH-001.md) | v0.1 | Build, module verification, local runtime skeleton | Foundation | DONE |
 | [EH-002](EH-002.md) | v0.1 | Durable meter submission and REST contract | 001 | PLANNED |
 | [EH-003](EH-003.md) | v0.1 | Fixed tariff estimate, CI, first demo | 002 | PLANNED |
 | [EH-004](EH-004.md) | v0.2 | Outbox, queue and independent worker | 003 | PLANNED |
