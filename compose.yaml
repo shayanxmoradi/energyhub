@@ -1,0 +1,24 @@
+name: energyhub
+
+services:
+  postgres:
+    image: postgres:18.7-alpine3.25@sha256:28d7b78a525431923d3d0131e6c35b0daea76c6f05d764fecfadc72f6203e607
+    environment:
+      POSTGRES_DB: ${ENERGYHUB_DB_NAME:?run scripts/init-local-env.sh}
+      POSTGRES_USER: ${ENERGYHUB_DB_USER:?run scripts/init-local-env.sh}
+      POSTGRES_PASSWORD: ${ENERGYHUB_DB_PASSWORD:?run scripts/init-local-env.sh}
+    ports:
+      # Loopback only: the database is never reachable from other machines.
+      - "127.0.0.1:${ENERGYHUB_DB_PORT:-55432}:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    security_opt:
+      - no-new-privileges:true
+
+volumes:
+  postgres-data:

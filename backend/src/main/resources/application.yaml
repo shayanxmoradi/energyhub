@@ -1,0 +1,33 @@
+spring:
+  application:
+    name: energyhub
+  config:
+    # Local development values (see scripts/init-local-env.sh). Both paths are optional:
+    # one for runs from the repository root, one for runs from backend/.
+    import: optional:file:.env[.properties],optional:file:../.env[.properties]
+  datasource:
+    url: jdbc:postgresql://${ENERGYHUB_DB_HOST:localhost}:${ENERGYHUB_DB_PORT:55432}/${ENERGYHUB_DB_NAME}
+    username: ${ENERGYHUB_DB_USER}
+    # No default on purpose, so no credential ever ships in the repository. Spring leaves an
+    # unresolved placeholder as literal text: a missing value surfaces as a database authentication
+    # failure at startup, not as a configuration error.
+    password: ${ENERGYHUB_DB_PASSWORD}
+    hikari:
+      connection-timeout: 5000
+
+server:
+  # Loopback by default; the container image overrides this to 0.0.0.0.
+  address: ${ENERGYHUB_SERVER_ADDRESS:127.0.0.1}
+  port: 8080
+  shutdown: graceful
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: never
+      probes:
+        enabled: true

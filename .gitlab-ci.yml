@@ -1,0 +1,31 @@
+# Prepared locally; NOT executed by a GitLab runner (see docs/tasks/EH-001.md).
+# Docker-free by owner decision (2026-12-09): privileged runners are avoided, so this job runs
+# formatting and the Docker-free tests only. Integration tests (Testcontainers) run locally with
+# `./gradlew check`; they are not covered by CI.
+
+stages:
+  - verify
+
+variables:
+  GRADLE_USER_HOME: $CI_PROJECT_DIR/.gradle/home
+  GRADLE_OPTS: "-Dorg.gradle.daemon=false"
+
+verify:
+  stage: verify
+  image: eclipse-temurin:25.0.5.1_2-jdk-noble@sha256:e1a6ad3d4280bd8c0e501c240b51c85534caf2322a2ae9156fc64ed263f3892f
+  cache:
+    key:
+      files:
+        - gradle/wrapper/gradle-wrapper.properties
+    paths:
+      - .gradle/home/caches
+      - .gradle/home/wrapper
+  script:
+    - ./gradlew --version
+    - ./gradlew spotlessCheck :backend:test
+  artifacts:
+    when: always
+    expire_in: 1 week
+    paths:
+      - backend/build/reports/tests/
+      - backend/build/test-results/

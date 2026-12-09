@@ -1,0 +1,70 @@
+# --- Private local workspace (personal notes, handoffs, prompts, agent memory) ---
+/.local/
+
+# --- Secrets and local configuration (keep .env.example) ---
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+id_rsa*
+id_ed25519*
+.aws/
+
+# --- IDE metadata ---
+.idea/
+*.iml
+.vscode/
+.fleet/
+
+# --- OS files ---
+.DS_Store
+._*
+Thumbs.db
+
+# --- Gradle and Kotlin (keep gradle/wrapper/*, *.lockfile) ---
+.gradle/
+.kotlin/
+**/build/
+**/out/
+
+# --- Node ---
+node_modules/
+.npm/
+.pnpm-store/
+.eslintcache
+dist/
+
+# --- Test reports and coverage ---
+coverage/
+.nyc_output/
+htmlcov/
+*.lcov
+
+# --- Logs and local database dumps (migrations in db/migration stay tracked) ---
+*.log
+logs/
+*.dump
+*.pgdump
+*.sql.gz
+*.sql.bz2
+
+# --- OpenTofu / Terraform state and plans (keep .terraform.lock.hcl) ---
+**/.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+*.plan
+*.tfvars
+*.tfvars.json
+!*.example.tfvars
+crash.log
+
+# --- Personal agent settings and transcripts (keep AGENTS.md and CLAUDE.md) ---
+.claude/settings.local.json
+.claude/transcripts/
+CLAUDE.local.md
+AGENTS.override.md

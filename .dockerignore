@@ -1,0 +1,10 @@
+.git
+.gradle
+.kotlin
+.idea
+**/build
+.env
+.env.*
+docs
+*.md
+.local
