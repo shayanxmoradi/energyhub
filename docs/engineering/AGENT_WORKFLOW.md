@@ -19,6 +19,12 @@ Switch agents before quota exhaustion when possible: stop starting new changes, 
 
 Use distinct Git worktrees and branches for non-overlapping tasks; assign explicit file ownership. Do not run two agents in the same working tree. Stabilize contracts before parallel implementation; sequence database migrations and shared build changes. Review and merge one branch at a time, rerunning checks after integration. Do not reuse the same local database between concurrent destructive tests; use unique Compose project names/ports or isolated Testcontainers. Shared status updates are coordinated by the owner, not independently overwritten.
 
+## Public portfolio synchronization
+
+GitLab is the primary development repository. Push feature branches there and manage merge requests and CI with the authenticated GitLab API or CLI. GitHub is the public portfolio, not an independent development source; do not routinely push there directly. Native GitLab push mirroring is a planned direction, not yet operational. Before enabling any mirror, verify which protected branches it can publish and audit every source tag and its reachable history. Inspect commit author, committer and tagger metadata as well as file contents. Different mirror credentials or a successful push do not establish that private metadata is safe to publish. Preserve divergent refs and existing protections, and verify remote refs after approved merges. Investigate failures rather than bypassing protections. Private learning material remains under `.local/`.
+
+GitLab mirroring does not wait for CI: complete review, privacy checks and applicable CI checks before an authorized merge. Verify the current merge gate rather than assuming successful pipelines are enforced; see PROJECT_STATUS.md for the latest observation.
+
 ## Review mode
 
 A reviewing agent first reads task acceptance, diff and relevant ADRs; it should not rewrite code before reporting concrete findings. Ask it to look for real bugs, architectural leaks, security, cost, failure recovery and inadequate tests, not style-only churn. Implement fixes as a bounded follow-up. For high-risk changes, require explicit owner review even if two agents agree.
