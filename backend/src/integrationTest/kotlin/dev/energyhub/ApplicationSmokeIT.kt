@@ -14,6 +14,7 @@ import java.net.URI
 import java.net.http.HttpClient
 import java.net.http.HttpRequest
 import java.net.http.HttpResponse
+import java.time.Duration
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 class ApplicationSmokeIT {
@@ -26,7 +27,7 @@ class ApplicationSmokeIT {
     @Autowired
     private lateinit var flyway: Flyway
 
-    private val http = HttpClient.newHttpClient()
+    private val http = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(5)).build()
 
     @Test
     fun `health endpoint reports UP over real HTTP when the database is reachable`() {
@@ -78,7 +79,11 @@ class ApplicationSmokeIT {
 
     private fun get(path: String): HttpResponse<String> =
         http.send(
-            HttpRequest.newBuilder(URI.create("http://127.0.0.1:$port$path")).GET().build(),
+            HttpRequest
+                .newBuilder(URI.create("http://127.0.0.1:$port$path"))
+                .timeout(Duration.ofSeconds(10))
+                .GET()
+                .build(),
             HttpResponse.BodyHandlers.ofString(),
         )
 
