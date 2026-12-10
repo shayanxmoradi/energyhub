@@ -1,11 +1,12 @@
 # Single source of truth for build versions. Versions of libraries managed by the
-# Spring Boot or Testcontainers BOM are intentionally not repeated here.
+# Spring Boot or Testcontainers BOM are intentionally not repeated here (springdoc is not BOM-managed).
 # Rationale and official references: docs/architecture/TECH_STACK.md
 
 [versions]
 kotlin = "2.3.21"
 spring-boot = "4.1.3"
 spring-modulith = "2.1.3"
+springdoc = "3.1.1"
 spotless = "8.12.0"
 ktlint = "1.8.0"
 
@@ -16,6 +17,8 @@ spring-modulith-bom = { module = "org.springframework.modulith:spring-modulith-b
 spring-boot-starter-webmvc = { module = "org.springframework.boot:spring-boot-starter-webmvc" }
 spring-boot-starter-actuator = { module = "org.springframework.boot:spring-boot-starter-actuator" }
 spring-boot-starter-flyway = { module = "org.springframework.boot:spring-boot-starter-flyway" }
+spring-boot-starter-data-jpa = { module = "org.springframework.boot:spring-boot-starter-data-jpa" }
+springdoc-openapi-webmvc-api = { module = "org.springdoc:springdoc-openapi-starter-webmvc-api", version.ref = "springdoc" }
 kotlin-reflect = { module = "org.jetbrains.kotlin:kotlin-reflect" }
 jackson-module-kotlin = { module = "tools.jackson.module:jackson-module-kotlin" }
 flyway-database-postgresql = { module = "org.flywaydb:flyway-database-postgresql" }
@@ -30,5 +33,6 @@ testcontainers-junit-jupiter = { module = "org.testcontainers:testcontainers-jun
 [plugins]
 kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }
 kotlin-spring = { id = "org.jetbrains.kotlin.plugin.spring", version.ref = "kotlin" }
+kotlin-jpa = { id = "org.jetbrains.kotlin.plugin.jpa", version.ref = "kotlin" }
 spring-boot = { id = "org.springframework.boot", version.ref = "spring-boot" }
 spotless = { id = "com.diffplug.spotless", version.ref = "spotless" }
