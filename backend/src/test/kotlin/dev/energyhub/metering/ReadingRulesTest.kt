@@ -87,11 +87,13 @@ class ReadingRulesTest {
     }
 
     @Test
-    fun `quarter-hour alignment is judged in UTC, so a half-hour offset zone cannot shift it`() {
-        // 15:30+05:30 is 10:00Z: aligned. 15:45+05:30 is 10:15Z: aligned. Both are valid quarter-hours in UTC.
-        val aligned = validInput.copy(intervalStart = "2026-12-01T15:30:00+05:30", intervalEnd = "2026-12-01T15:45:00+05:30")
+    fun `quarter-hour alignment is judged in UTC even when the offset is not a multiple of fifteen minutes`() {
+        // 10:07+00:07 is 10:00Z (aligned in UTC, though its local minute is 07); 10:07Z written as 10:14+00:07 is not.
+        val aligned = validInput.copy(intervalStart = "2026-12-01T10:07:00+00:07", intervalEnd = "2026-12-01T10:22:00+00:07")
+        val misaligned = validInput.copy(intervalStart = "2026-12-01T10:15:00+00:07", intervalEnd = "2026-12-01T10:30:00+00:07")
 
         assertThat(ReadingRules.validate(meterId, aligned, now).intervalStart).isEqualTo(Instant.parse("2026-12-01T10:00:00Z"))
+        assertThat(codes(misaligned)).containsExactly("intervalStart" to "NOT_QUARTER_HOUR_ALIGNED")
     }
 
     @Test

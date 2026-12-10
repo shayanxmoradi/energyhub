@@ -16,8 +16,8 @@ import java.time.Instant
 import java.time.ZoneOffset
 import java.util.UUID
 
-/** The clock the API tests run on: intervals before this instant have ended. */
-val TEST_NOW: Instant = Instant.parse("2026-12-10T12:00:00Z")
+/** The API tests' clock. Deliberately has nanoseconds: PostgreSQL keeps only microseconds. */
+val TEST_NOW: Instant = Instant.parse("2026-12-10T12:00:00.123456789Z")
 
 @TestConfiguration(proxyBeanMethods = false)
 class FixedClockConfiguration {

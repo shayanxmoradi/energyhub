@@ -23,6 +23,15 @@ class DefaultConfigurationIT {
     @Autowired
     private lateinit var context: ApplicationContext
 
+    @Autowired
+    private lateinit var jdbc: JdbcTemplate
+
+    @Test
+    fun `no migration seeds meters or readings`() {
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM metering.meter", Int::class.java)).isZero()
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM metering.reading", Int::class.java)).isZero()
+    }
+
     @Test
     fun `the fixture loader is not part of the default application`() {
         assertThat(context.getBeansOfType(SyntheticMeterFixtures::class.java)).isEmpty()
@@ -58,6 +67,33 @@ class DefaultConfigurationIT {
         assertThat(schemas).contains("SubmitReadingRequest", "ReadingResponse", "ReadingPageResponse")
         assertThat(schemas).doesNotContain("ReadingEntity", "MeterEntity")
         assertThat(docs.rawBody).doesNotContain("ReadingEntity", "MeterEntity")
+        val request =
+            docs.json
+                .path("components")
+                .path("schemas")
+                .path("SubmitReadingRequest")
+        assertThat(request.path("required").values().map { it.asString() })
+            .containsExactlyInAnyOrder("readingId", "intervalStart", "intervalEnd", "energyWh")
+        assertThat(
+            request
+                .path("properties")
+                .path("energyWh")
+                .path("maximum")
+                .asLong(),
+        ).isEqualTo(100_000_000)
+        val listParams =
+            paths
+                .path("/api/v1/meters/{meterId}/readings")
+                .path("get")
+                .path("parameters")
+                .values()
+        assertThat(
+            listParams
+                .first { it.path("name").asString() == "size" }
+                .path("schema")
+                .path("maximum")
+                .asInt(),
+        ).isEqualTo(100)
     }
 
     companion object {

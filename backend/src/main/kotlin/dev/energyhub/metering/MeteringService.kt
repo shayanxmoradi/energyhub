@@ -9,6 +9,7 @@ import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import java.time.Clock
 import java.time.Instant
+import java.time.temporal.ChronoUnit
 import java.util.UUID
 
 /**
@@ -30,7 +31,8 @@ class MeteringService(
         input: ReadingInput,
     ): SubmissionResult {
         requireMeter(meterId)
-        val now = clock.instant()
+        // PostgreSQL stores microseconds; truncate so the 201 body equals what GET and replays return.
+        val now = clock.instant().truncatedTo(ChronoUnit.MICROS)
         val submission = ReadingRules.validate(meterId, input, now)
 
         val inserted =
@@ -63,9 +65,13 @@ class MeteringService(
     @Transactional(readOnly = true)
     fun list(
         meterId: UUID,
-        query: ReadingQuery,
+        page: Int?,
+        size: Int?,
+        from: String?,
+        to: String?,
     ): ReadingPage {
         requireMeter(meterId)
+        val query = ReadingRules.query(page, size, from, to)
         val pageable = PageRequest.of(query.page, query.size, Sort.by(Sort.Direction.ASC, "intervalStart"))
         val page =
             readings.findByMeterIdAndIntervalStartGreaterThanEqualAndIntervalStartLessThan(

@@ -144,24 +144,25 @@ class ReadingSchemaIT {
     }
 
     @Test
-    fun `the quarter-hour rule is judged in UTC whatever the session time zone is`() {
+    fun `the quarter-hour rule is judged in UTC even under a session zone that is not a quarter-hour multiple`() {
         val jdbc = migrated()
         val m = jdbc.insertMeter()
         val ds = jdbc.dataSource!!
 
         ds.connection.use { c ->
-            c.createStatement().use { it.execute("SET TIME ZONE 'Asia/Kolkata'") }
+            c.createStatement().use { it.execute("SET TIME ZONE INTERVAL '+00:07' HOUR TO MINUTE") }
             val insert =
                 c.prepareStatement(
                     "INSERT INTO metering.reading (meter_id, reading_id, interval_start, interval_end, energy_wh, submitted_at) VALUES (?, ?, ?, ?, 1, now())",
                 )
-            // 10:00Z is 15:30 in Kolkata (a half-hour offset zone): aligned in UTC, so it must be accepted.
+            // The session zone is UTC+00:07, so 10:00Z reads as 10:07 locally. A check based on local minutes would
+            // reject this aligned UTC instant; the epoch-based check must accept it.
             insert.setObject(1, m)
             insert.setObject(2, UUID.randomUUID())
             insert.setTimestamp(3, Timestamp.from(Instant.parse("2026-12-01T10:00:00Z")))
             insert.setTimestamp(4, Timestamp.from(Instant.parse("2026-12-01T10:15:00Z")))
             assertThat(insert.executeUpdate()).isEqualTo(1)
-            // 10:07Z is not aligned in UTC even though no zone trick can make it look aligned.
+            // 10:07Z reads as 10:14 locally, still not aligned in UTC, and must be rejected.
             insert.setObject(2, UUID.randomUUID())
             insert.setTimestamp(3, Timestamp.from(Instant.parse("2026-12-01T10:07:00Z")))
             insert.setTimestamp(4, Timestamp.from(Instant.parse("2026-12-01T10:22:00Z")))

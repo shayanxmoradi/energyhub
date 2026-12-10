@@ -54,7 +54,7 @@ class ReadingApiIT {
         assertThat(created.json.path("intervalStart").asString()).isEqualTo("2026-12-01T10:00:00Z")
         assertThat(created.json.path("intervalEnd").asString()).isEqualTo("2026-12-01T10:15:00Z")
         assertThat(created.json.path("energyWh").asLong()).isEqualTo(250)
-        assertThat(created.json.path("submittedAt").asString()).isEqualTo(TEST_NOW.toString())
+        assertThat(created.json.path("submittedAt").asString()).isEqualTo("2026-12-10T12:00:00.123456Z")
 
         val fetched = api.get("${readingsPath(meter)}/$readingId")
         assertThat(fetched.status).isEqualTo(200)
@@ -197,6 +197,19 @@ class ReadingApiIT {
 
         assertThat(response.status).isEqualTo(400)
         assertThat(response.contentType).startsWith("application/problem+json")
+    }
+
+    @Test
+    fun `non canonical UUIDs in the path are a 400 for every endpoint`() {
+        listOf("1-1-1-1-1", "00000000000040008000000000000001").forEach {
+            assertThat(api.get("/api/v1/meters/$it/readings").status).describedAs(it).isEqualTo(400)
+            assertThat(api.get("/api/v1/meters/${UUID.randomUUID()}/readings/$it").status).describedAs(it).isEqualTo(400)
+        }
+    }
+
+    @Test
+    fun `invalid paging on an unknown meter reports the unknown meter first`() {
+        assertProblem(api.get("${readingsPath(UUID.randomUUID())}?size=0"), 404, "meter-not-found")
     }
 
     @Test

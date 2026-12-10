@@ -62,6 +62,17 @@ object ReadingRules {
         return ReadingSubmission(meterId, readingId, start, energy)
     }
 
+    /** Path ids are held to the same canonical form as body ids; `UUID.fromString` alone accepts `1-1-1-1-1`. */
+    fun pathId(
+        field: String,
+        value: String,
+    ): UUID {
+        val violations = mutableListOf<FieldViolation>()
+        val id = value.parseUuid(field, violations)
+        if (id == null) throw InvalidRequestException(violations)
+        return id
+    }
+
     fun query(
         page: Int?,
         size: Int?,

@@ -4,6 +4,7 @@ import dev.energyhub.metering.MeteringService
 import dev.energyhub.metering.ReadingRules
 import dev.energyhub.metering.SubmissionResult
 import io.swagger.v3.oas.annotations.Operation
+import io.swagger.v3.oas.annotations.Parameter
 import io.swagger.v3.oas.annotations.media.Content
 import io.swagger.v3.oas.annotations.media.Schema
 import io.swagger.v3.oas.annotations.responses.ApiResponse
@@ -50,14 +51,15 @@ class ReadingController(
         content = [Content(mediaType = PROBLEM_JSON, schema = Schema(implementation = ProblemDetail::class))],
     )
     fun submit(
-        @PathVariable meterId: UUID,
+        @Parameter(description = "Canonical UUID of an existing meter", schema = Schema(format = "uuid"))
+        @PathVariable meterId: String,
         @RequestBody request: SubmitReadingRequest,
     ): ResponseEntity<ReadingResponse> =
-        when (val result = metering.submit(meterId, request.toInput())) {
+        when (val result = metering.submit(ReadingRules.pathId("meterId", meterId), request.toInput())) {
             is SubmissionResult.Created -> {
                 ResponseEntity
                     .status(HttpStatus.CREATED)
-                    .location(URI.create("/api/v1/meters/$meterId/readings/${result.reading.readingId}"))
+                    .location(URI.create("/api/v1/meters/${result.reading.meterId}/readings/${result.reading.readingId}"))
                     .body(ReadingResponse.from(result.reading))
             }
 
@@ -80,9 +82,12 @@ class ReadingController(
         content = [Content(mediaType = PROBLEM_JSON, schema = Schema(implementation = ProblemDetail::class))],
     )
     fun get(
-        @PathVariable meterId: UUID,
-        @PathVariable readingId: UUID,
-    ): ReadingResponse = ReadingResponse.from(metering.get(meterId, readingId))
+        @Parameter(description = "Canonical UUID of an existing meter", schema = Schema(format = "uuid"))
+        @PathVariable meterId: String,
+        @Parameter(description = "Canonical UUID chosen by the client", schema = Schema(format = "uuid"))
+        @PathVariable readingId: String,
+    ): ReadingResponse =
+        ReadingResponse.from(metering.get(ReadingRules.pathId("meterId", meterId), ReadingRules.pathId("readingId", readingId)))
 
     @GetMapping
     @Operation(summary = "List readings, oldest interval first, with bounded pagination")
@@ -98,10 +103,15 @@ class ReadingController(
         content = [Content(mediaType = PROBLEM_JSON, schema = Schema(implementation = ProblemDetail::class))],
     )
     fun list(
-        @PathVariable meterId: UUID,
+        @Parameter(description = "Canonical UUID of an existing meter", schema = Schema(format = "uuid"))
+        @PathVariable meterId: String,
+        @Parameter(description = "Zero-based page number", schema = Schema(minimum = "0", maximum = "100000", defaultValue = "0"))
         @RequestParam(required = false) page: Int?,
+        @Parameter(description = "Page size", schema = Schema(minimum = "1", maximum = "100", defaultValue = "50"))
         @RequestParam(required = false) size: Int?,
+        @Parameter(description = "Inclusive lower bound of intervalStart (ISO-8601 with offset)")
         @RequestParam(required = false) from: String?,
+        @Parameter(description = "Exclusive upper bound of intervalStart; with from, at most 31 days")
         @RequestParam(required = false) to: String?,
-    ): ReadingPageResponse = ReadingPageResponse.from(metering.list(meterId, ReadingRules.query(page, size, from, to)))
+    ): ReadingPageResponse = ReadingPageResponse.from(metering.list(ReadingRules.pathId("meterId", meterId), page, size, from, to))
 }

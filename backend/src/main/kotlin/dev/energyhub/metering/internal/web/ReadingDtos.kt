@@ -10,18 +10,33 @@ import java.util.UUID
 @Schema(description = "A 15-minute interval consumption reading submitted by a meter simulator.")
 data class SubmitReadingRequest(
     @field:Schema(
+        requiredMode = Schema.RequiredMode.REQUIRED,
+        format = "uuid",
         description = "Client-generated stable id (canonical UUID). Reusing it with identical data is a safe replay.",
         example = "0b1c9d2e-5f4a-4d3b-8a7c-6e5f4d3c2b1a",
     )
     val readingId: String?,
     @field:Schema(
+        requiredMode = Schema.RequiredMode.REQUIRED,
+        format = "date-time",
         description = "Interval start, ISO-8601 with explicit offset, aligned to a UTC quarter-hour.",
         example = "2026-12-01T10:00:00Z",
     )
     val intervalStart: String?,
-    @field:Schema(description = "Interval end; must be exactly 15 minutes after intervalStart.", example = "2026-12-01T10:15:00Z")
+    @field:Schema(
+        requiredMode = Schema.RequiredMode.REQUIRED,
+        format = "date-time",
+        description = "Interval end; must be exactly 15 minutes after intervalStart.",
+        example = "2026-12-01T10:15:00Z",
+    )
     val intervalEnd: String?,
-    @field:Schema(description = "Consumed energy in integer watt-hours, 0 to 100000000.", example = "250")
+    @field:Schema(
+        requiredMode = Schema.RequiredMode.REQUIRED,
+        minimum = "0",
+        maximum = "100000000",
+        description = "Consumed energy in integer watt-hours.",
+        example = "250",
+    )
     val energyWh: Long?,
 ) {
     fun toInput() = ReadingInput(readingId, intervalStart, intervalEnd, energyWh)
