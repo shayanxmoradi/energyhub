@@ -42,7 +42,7 @@ curl -s "http://127.0.0.1:8080/api/v1/meters/$M/readings?size=10"               
 curl -s http://127.0.0.1:8080/v3/api-docs                                                              # OpenAPI document
 ```
 
-Unknown meters return 404 and are never created. Errors are `application/problem+json`. Rules and decisions: [EH-002](docs/tasks/EH-002.md).
+Unknown meters return 404 and are never created. `from` (inclusive) and `to` (exclusive) are compared exactly with the stored values, whatever sub-microsecond precision is given. A request that waits on a database lock gets `503` with `Retry-After` after `ENERGYHUB_DB_LOCK_TIMEOUT_MS` (default 2000) and may be retried identically; `ENERGYHUB_DB_STATEMENT_TIMEOUT_MS` (default 5000) caps each statement. Errors are `application/problem+json`. Rules and decisions: [EH-002](docs/tasks/EH-002.md).
 
 Container image (optional): `docker build -f backend/Dockerfile -t energyhub-backend .`. Inside a container set `ENERGYHUB_DB_HOST=postgres` and the `ENERGYHUB_DB_*` variables, and publish the port to loopback only (`-p 127.0.0.1:8080:8080`).
 
