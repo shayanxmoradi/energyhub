@@ -42,7 +42,11 @@ data class SubmitReadingRequest(
     fun toInput() = ReadingInput(readingId, intervalStart, intervalEnd, energyWh)
 }
 
-@Schema(description = "A stored reading. Timestamps are UTC and rendered with a Z offset.")
+@Schema(
+    description =
+        "A stored reading. Timestamps are UTC and rendered with a Z offset. The reading is durably persisted; " +
+            "this resource carries no processing state because EH-002 performs no downstream processing.",
+)
 data class ReadingResponse(
     val meterId: UUID,
     val readingId: UUID,
@@ -77,3 +81,29 @@ data class ReadingPageResponse(
             ReadingPageResponse(page.items.map(ReadingResponse::from), page.page, page.size, page.totalItems, page.totalPages)
     }
 }
+
+@Schema(description = "RFC 9457 problem details. The type is one of the urn:energyhub:problem:* values documented per operation.")
+data class ProblemResponse(
+    @field:Schema(
+        example = "urn:energyhub:problem:validation-failed",
+        description =
+            "validation-failed, malformed-request, meter-not-found, reading-not-found, reading-id-conflict, " +
+                "interval-conflict, temporarily-unavailable or internal-error",
+    )
+    val type: String,
+    val title: String,
+    val status: Int,
+    val detail: String,
+    val instance: String?,
+    @field:Schema(description = "Only for validation-failed: one entry per invalid field.", nullable = true)
+    val errors: List<FieldErrorResponse>?,
+)
+
+@Schema(description = "One invalid field of a validation-failed problem.")
+data class FieldErrorResponse(
+    @field:Schema(example = "energyWh")
+    val field: String,
+    @field:Schema(example = "OUT_OF_RANGE", description = "Stable machine-readable code")
+    val code: String,
+    val message: String,
+)

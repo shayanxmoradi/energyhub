@@ -44,21 +44,21 @@ class DefaultConfigurationIT {
         assertThat(docs.status).isEqualTo(200)
         val paths = docs.json.path("paths")
         val post = paths.path("/api/v1/meters/{meterId}/readings").path("post").path("responses")
-        assertThat(post.propertyNames()).containsExactlyInAnyOrder("200", "201", "400", "404", "409")
+        assertThat(post.propertyNames()).containsExactlyInAnyOrder("200", "201", "400", "404", "409", "503")
         assertThat(
             paths
                 .path("/api/v1/meters/{meterId}/readings/{readingId}")
                 .path("get")
                 .path("responses")
                 .propertyNames(),
-        ).containsExactlyInAnyOrder("200", "400", "404")
+        ).containsExactlyInAnyOrder("200", "400", "404", "503")
         assertThat(
             paths
                 .path("/api/v1/meters/{meterId}/readings")
                 .path("get")
                 .path("responses")
                 .propertyNames(),
-        ).containsExactlyInAnyOrder("200", "400", "404")
+        ).containsExactlyInAnyOrder("200", "400", "404", "503")
         val schemas =
             docs.json
                 .path("components")
@@ -67,6 +67,47 @@ class DefaultConfigurationIT {
         assertThat(schemas).contains("SubmitReadingRequest", "ReadingResponse", "ReadingPageResponse")
         assertThat(schemas).doesNotContain("ReadingEntity", "MeterEntity")
         assertThat(docs.rawBody).doesNotContain("ReadingEntity", "MeterEntity")
+        assertThat(
+            post
+                .path("201")
+                .path("headers")
+                .path("Location")
+                .path("schema")
+                .path("type")
+                .asString(),
+        ).isEqualTo("string")
+        assertThat(
+            post
+                .path("503")
+                .path("headers")
+                .path("Retry-After")
+                .path("schema")
+                .path("type")
+                .asString(),
+        ).isEqualTo("integer")
+        val problem =
+            docs.json
+                .path("components")
+                .path("schemas")
+                .path("ProblemResponse")
+        assertThat(problem.path("properties").propertyNames()).contains("type", "title", "status", "detail", "errors")
+        assertThat(problem.path("required").values().map { it.asString() }).doesNotContain("errors")
+        assertThat(
+            post
+                .path("409")
+                .path("content")
+                .path("application/problem+json")
+                .path("schema")
+                .path("\$ref")
+                .asString(),
+        ).endsWith("/ProblemResponse")
+        assertThat(
+            paths
+                .path("/api/v1/meters/{meterId}/readings")
+                .path("get")
+                .path("description")
+                .asString(),
+        ).contains("without a snapshot")
         val request =
             docs.json
                 .path("components")
