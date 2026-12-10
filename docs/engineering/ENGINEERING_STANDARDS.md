@@ -10,11 +10,20 @@ These are acceptance standards, not claims about the current code. Prefer the si
 - Use ports only for actual boundaries or test seams. No generic base repositories, universal result wrappers, unnecessary factories, or abstraction layers solely to make the project look senior. Avoid mixing blocking JPA with reactive assumptions; use bounded executors and appropriate concurrency primitives.
 - Configure a compatible formatter/linter and architecture verification in EH-001. Prefer deterministic automated formatting over subjective styling. Record any static-analysis exclusions narrowly and explain them.
 
+## Architecture and design
+
+- Organize by feature: each module exposes a small public application API in its root package and keeps web, persistence and wiring in `internal` packages. Dependencies point inward (web and persistence depend on the application service and rules, never the reverse) and between modules only through public APIs or documented events. Encode every rule that can be checked mechanically (module boundaries, cycles, forbidden dependencies) in an automated architecture test that fails in CI; a rule with no executable check is a review item.
+- Choose patterns for a stated reason. An application service, repository, DTO, injected clock or sealed result type is justified by the boundary or invariant it protects; a new interface, factory, adapter, layer or abstraction needs a recorded reason (current requirement, second implementation or real boundary) in the task file or an ADR. Apply SOLID, KISS, DRY and YAGNI pragmatically: defense in depth such as application rules plus database constraints is intentional duplication, not a DRY violation. No arbitrary size or complexity limits; refactor when a concrete maintainability problem is demonstrable, not to look more sophisticated.
+- Keep classes and functions focused on one responsibility, with consistent, business-oriented names and units in names or types. Keep transaction boundaries explicit on the use case and state the isolation level the logic depends on; enforce it rather than inherit it.
+- Tracked documents distinguish implemented, planned and deferred capabilities. A scope or contract change is recorded as a clarification in the product spec, task and affected downstream tasks, never only in private notes.
+
 ## Contracts, data and reliability
 
 - Validate at the boundary and enforce invariants in domain/data layers. Return documented status codes and problem details. Use stable IDs, bounded pagination, safe sorting allowlists and explicit versioned APIs.
 - Write Flyway migrations for schema changes. Test an empty DB and forward migration path. No `ddl-auto=update` for release environments; use validation. Unique constraints and atomic transactions are the final defense against duplicate writes. Test concurrency and rollback, not only happy paths.
 - Use UTC instants and explicit domain units; money uses exact decimal arithmetic. Pass a clock where time matters to make tests deterministic. Avoid using `Thread.sleep` as a synchronization strategy in tests.
+- Every wait is bounded and every bound is documented with unit and scope: pool acquisition, database lock wait, statement duration, outbound calls and client deadlines. Database lock and statement limits are enforced by the database (a client-side timeout does not cancel server work). Temporary infrastructure failures are never reported as business conflicts: return a retryable status (for example `503` with `Retry-After`) without internals, roll the transaction back and never reuse an aborted transaction.
+- For every public API verify, against real persistence, the documented boundary precision (inclusive/exclusive bounds, sub-unit timestamps, supported limits) and pagination consistency, and state the weak or strong consistency contract. Describe isolation and timeout assumptions and test one controlled contention or failure case where they matter. When OpenAPI is published, assert response headers and extension fields in the generated document, not only the runtime behaviour.
 - Use explicit timeouts and bounded retries only on retry-safe actions. Document retry and idempotency semantics; use backpressure/bounded batch sizes. Do not swallow failures, report success before persistence, or promise exactly-once distributed delivery.
 
 ## Tests and verification
@@ -33,7 +42,7 @@ These are acceptance standards, not claims about the current code. Prefer the si
 
 ## Review rubric
 
-Review correctness first, then architecture and contract stability, security/cost, operational behavior, and readability. Report concrete findings with file/line, impact, severity, reproduction and smallest fix. A second AI review is useful but not equivalent to independent human review. Human approval and executable evidence are required before presenting a release.
+Review correctness first, then architecture (cohesion, boundaries, dependency direction, justified abstractions, maintainability) and contract stability, security/cost, operational behavior, and readability. A review that only checks formatting and green tests is incomplete. Reviews are evidence-based: reproduce a finding before asserting it and report what was and was not run. Report concrete findings with file/line, impact, severity, reproduction and smallest fix. A second AI review is useful but not equivalent to independent human review. Human approval and executable evidence are required before presenting a release.
 
 ## AI disclosure
 
