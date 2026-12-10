@@ -19,6 +19,23 @@ object PostgresTestSupport {
             .also { it.start() }
     }
 
+    /** Connection details of one database on the shared container. */
+    data class Database(
+        val url: String,
+        val user: String,
+        val password: String,
+    )
+
+    /** Creates an empty, uniquely named database so migration tests never see another test's data. */
+    fun newDatabase(prefix: String): Database {
+        val name = "${prefix}_${System.nanoTime()}"
+        java.sql.DriverManager.getConnection(postgres.jdbcUrl, postgres.username, postgres.password).use { connection ->
+            connection.createStatement().use { it.execute("CREATE DATABASE $name") }
+        }
+        val url = postgres.jdbcUrl.replaceAfterLast('/', name)
+        return Database(url, postgres.username, postgres.password)
+    }
+
     fun registerConnection(registry: DynamicPropertyRegistry) {
         registry.add("spring.datasource.url", postgres::getJdbcUrl)
         registry.add("spring.datasource.username", postgres::getUsername)
