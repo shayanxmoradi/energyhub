@@ -4,6 +4,7 @@ import java.time.DateTimeException
 import java.time.Duration
 import java.time.Instant
 import java.time.OffsetDateTime
+import java.time.temporal.ChronoUnit
 import java.util.UUID
 
 /**
@@ -113,7 +114,19 @@ object ReadingRules {
             }
         }
         if (violations.isNotEmpty()) throw InvalidRequestException(violations)
-        return ReadingQuery(pageNumber, pageSize, fromInstant, toInstant)
+        return ReadingQuery(pageNumber, pageSize, fromInstant?.ceilToMicros(), toInstant?.ceilToMicros())
+    }
+
+    /**
+     * Stored instants have microsecond precision, accepted bounds nanosecond precision. For a stored
+     * value s, both `s >= b` and `s < b` are decided exactly by the smallest microsecond not before b:
+     * `s >= b` iff `s >= ceil(b)`, and `s < b` iff `s < ceil(b)`. Truncating or rounding to nearest
+     * would flip these results for bounds that fall between two microseconds. Bounds are validated to
+     * be at most [LATEST_QUERY_BOUND], so the ceiling cannot overflow.
+     */
+    private fun Instant.ceilToMicros(): Instant {
+        val floor = truncatedTo(ChronoUnit.MICROS)
+        return if (floor == this) this else floor.plus(1, ChronoUnit.MICROS)
     }
 
     private fun String?.parseUuid(

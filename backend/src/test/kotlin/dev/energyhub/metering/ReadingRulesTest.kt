@@ -198,4 +198,32 @@ class ReadingRulesTest {
                 assertThat(it.violations.map { v -> v.field to v.code }).containsExactly("from" to "INVALID_TIMESTAMP")
             }
     }
+
+    @Test
+    fun `range bounds are rounded up to the next microsecond so comparisons stay exact`() {
+        val query = ReadingRules.query(0, 10, "2026-12-01T10:00:00.000000001Z", "2026-12-01T10:15:00.0000004Z")
+        assertThat(query.from).isEqualTo(Instant.parse("2026-12-01T10:00:00.000001Z"))
+        assertThat(query.to).isEqualTo(Instant.parse("2026-12-01T10:15:00.000001Z"))
+    }
+
+    @Test
+    fun `bounds already on a microsecond are unchanged`() {
+        val query = ReadingRules.query(0, 10, "2026-12-01T10:00:00.000001Z", "2026-12-01T10:15:00Z")
+        assertThat(query.from).isEqualTo(Instant.parse("2026-12-01T10:00:00.000001Z"))
+        assertThat(query.to).isEqualTo(Instant.parse("2026-12-01T10:15:00Z"))
+    }
+
+    @Test
+    fun `the largest accepted bound does not overflow when rounded`() {
+        val query = ReadingRules.query(0, 10, "9999-12-31T00:00:00Z", null)
+        assertThat(query.from).isEqualTo(Instant.parse("9999-12-31T00:00:00Z"))
+    }
+
+    @Test
+    fun `a bound just past the supported window is rejected before any rounding`() {
+        assertThatThrownBy { ReadingRules.query(0, 10, "9999-12-31T00:00:00.000000001Z", null) }
+            .isInstanceOfSatisfying(InvalidRequestException::class.java) {
+                assertThat(it.violations.map { v -> v.field to v.code }).containsExactly("from" to "OUT_OF_RANGE")
+            }
+    }
 }
