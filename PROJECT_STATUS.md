@@ -9,7 +9,7 @@ Last foundation update: 2026-12-10
 - GitLab merge gate: successful pipelines were not required by the project setting when inspected on 2026-12-10; branch protection and review do not by themselves establish that gate.
 - CI: Docker-free `.gitlab-ci.yml` (`spotlessCheck` + `:backend:test`). PASS on GitLab: pipeline #3177551968 on `7196371` (1 job, 2 min 23 s; runner log shows Gradle 9.3.0 on Temurin 25.0.5.1). The two earlier pipelines (#3177530542, #3177531595) had errored before running any job because the account lacked identity verification, which has since been completed. Integration tests (Docker) are not run in CI.
 - Remediation local checks: `./gradlew clean check` PASS (4 architecture and 6 PostgreSQL integration tests, none skipped); `./gradlew spotlessCheck :backend:test` PASS using up-to-date results. Review of remediation was AI-assisted; no independent human review claimed.
-- EH-002 local checks: `./gradlew clean check` PASS (21 Docker-free and 43 PostgreSQL tests); details and the real-API run in [EH-002](docs/tasks/EH-002.md). Pipeline for the branch: see the merge request.
+- EH-002 local checks: `./gradlew clean check` PASS (22 Docker-free and 44 PostgreSQL tests); details and the real-API run in [EH-002](docs/tasks/EH-002.md). Pipeline for the branch: see the merge request.
 - Local runtime and tests: `./gradlew clean check` PASS (4 unit/architecture + 6 Docker integration tests), `bootRun` and container health UP — details in [EH-001](docs/tasks/EH-001.md).
 - Toolchain: JDK Temurin 25.0.5.1, Gradle 9.3.0 wrapper, Kotlin 2.3.21, Spring Boot 4.1.3 ([versions](docs/architecture/TECH_STACK.md), [ADR-005](docs/adr/0005-java-25-baseline.md)).
 - AWS account, eligibility, resources and deployment: NOT VERIFIED / NOT CREATED.

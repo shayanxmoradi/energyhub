@@ -213,6 +213,17 @@ class ReadingApiIT {
     }
 
     @Test
+    fun `extreme range bounds are a 400, not a database error`() {
+        val meter = jdbc.insertMeter()
+
+        listOf("from=%2B999999999-01-01T00:00:00Z", "to=%2B999999999-01-01T00:00:00Z", "from=-999999999-01-01T00:00:00Z").forEach {
+            val response = api.get("${readingsPath(meter)}?$it")
+            assertThat(response.status).describedAs(it).isEqualTo(400)
+            assertThat(response.json.path("type").asString()).isEqualTo("urn:energyhub:problem:validation-failed")
+        }
+    }
+
+    @Test
     fun `numbers that are not integers are rejected instead of being truncated or coerced`() {
         val meter = jdbc.insertMeter()
         val id = UUID.randomUUID()

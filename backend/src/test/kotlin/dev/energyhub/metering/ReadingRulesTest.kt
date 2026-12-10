@@ -182,6 +182,16 @@ class ReadingRulesTest {
     }
 
     @Test
+    fun `range bounds outside the supported window are rejected`() {
+        listOf("+999999999-01-01T00:00:00Z", "1999-12-31T23:59:59Z", "-999999999-01-01T00:00:00Z").forEach {
+            assertThatThrownBy { ReadingRules.query(0, 10, it, null) }
+                .isInstanceOfSatisfying(InvalidRequestException::class.java) { e ->
+                    assertThat(e.violations.map { v -> v.field to v.code }).containsExactly("from" to "OUT_OF_RANGE")
+                }
+        }
+    }
+
+    @Test
     fun `malformed range timestamps are reported by field`() {
         assertThatThrownBy { ReadingRules.query(0, 10, "tomorrow", null) }
             .isInstanceOfSatisfying(InvalidRequestException::class.java) {

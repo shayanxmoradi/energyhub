@@ -24,6 +24,9 @@ object ReadingRules {
     const val MAX_PAGE = 100_000
     val MAX_QUERY_SPAN: Duration = Duration.ofDays(31)
 
+    /** Upper bound for range filters; far below the limit PostgreSQL timestamptz supports. */
+    val LATEST_QUERY_BOUND: Instant = Instant.parse("9999-12-31T00:00:00Z")
+
     fun validate(
         meterId: UUID,
         input: ReadingInput,
@@ -90,7 +93,19 @@ object ReadingRules {
         }
         val fromInstant = from?.parseInstant("from", violations)
         val toInstant = to?.parseInstant("to", violations)
-        if (fromInstant != null && toInstant != null) {
+
+        fun checkWindow(
+            field: String,
+            value: Instant?,
+        ) {
+            if (value != null && (value < EARLIEST_INTERVAL_START || value > LATEST_QUERY_BOUND)) {
+                violations +=
+                    FieldViolation(field, "OUT_OF_RANGE", "$field must be between $EARLIEST_INTERVAL_START and $LATEST_QUERY_BOUND")
+            }
+        }
+        checkWindow("from", fromInstant)
+        checkWindow("to", toInstant)
+        if (violations.isEmpty() && fromInstant != null && toInstant != null) {
             if (!fromInstant.isBefore(toInstant)) {
                 violations += FieldViolation("to", "INVALID_RANGE", "to must be after from")
             } else if (Duration.between(fromInstant, toInstant) > MAX_QUERY_SPAN) {
