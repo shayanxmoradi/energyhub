@@ -6,6 +6,7 @@ import dev.energyhub.metering.internal.persistence.ReadingRepository
 import org.springframework.data.domain.PageRequest
 import org.springframework.data.domain.Sort
 import org.springframework.stereotype.Service
+import org.springframework.transaction.annotation.Isolation
 import org.springframework.transaction.annotation.Transactional
 import java.time.Clock
 import java.time.Instant
@@ -25,7 +26,9 @@ class MeteringService(
     private val readings: ReadingRepository,
     private val clock: Clock,
 ) {
-    @Transactional
+    // READ COMMITTED is required, not inherited: after the insert waits for a concurrent winner, the
+    // next statement must see that winner's committed row. Under a stricter level it would not.
+    @Transactional(isolation = Isolation.READ_COMMITTED)
     fun submit(
         meterId: UUID,
         input: ReadingInput,
@@ -88,8 +91,8 @@ class MeteringService(
     }
 
     /**
-     * Called when the insert found a committed row on either unique constraint. READ COMMITTED
-     * (the PostgreSQL default) is required: a later snapshot must see the winner's row.
+     * Called when the insert found a committed row on either unique constraint. [submit] declares
+     * READ COMMITTED so that this lookup takes a fresh snapshot that sees the winner's row.
      */
     private fun classifyExisting(submission: ReadingSubmission): SubmissionResult {
         val sameId = readings.findByMeterIdAndReadingId(submission.meterId, submission.readingId)
