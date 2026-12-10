@@ -27,7 +27,15 @@ spring:
     # failure at startup, not as a configuration error.
     password: ${ENERGYHUB_DB_PASSWORD}
     hikari:
+      # Milliseconds a request waits for a free pooled connection (pool exhaustion), nothing more.
       connection-timeout: 5000
+      data-source-properties:
+        # Applied by PostgreSQL to every pooled session, in milliseconds. lock_timeout bounds a wait for a
+        # row or unique-index lock held by another transaction (the idempotent insert waits for a
+        # concurrent insert of the same key); statement_timeout is the per-statement backstop. Both abort
+        # the statement on the server, so the work is really cancelled.
+        # Worst case for one submission is about lock_timeout (one insert) plus a few quick statements.
+        options: "-c lock_timeout=${ENERGYHUB_DB_LOCK_TIMEOUT_MS:2000} -c statement_timeout=${ENERGYHUB_DB_STATEMENT_TIMEOUT_MS:5000}"
 
 server:
   # Loopback by default; the container image overrides this to 0.0.0.0.

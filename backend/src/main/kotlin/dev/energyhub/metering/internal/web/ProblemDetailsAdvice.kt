@@ -6,12 +6,15 @@ import dev.energyhub.metering.MeterNotFoundException
 import dev.energyhub.metering.ReadingConflictException
 import dev.energyhub.metering.ReadingNotFoundException
 import org.slf4j.LoggerFactory
+import org.springframework.dao.TransientDataAccessException
 import org.springframework.http.HttpHeaders
 import org.springframework.http.HttpStatus
 import org.springframework.http.HttpStatusCode
+import org.springframework.http.MediaType
 import org.springframework.http.ProblemDetail
 import org.springframework.http.ResponseEntity
 import org.springframework.http.converter.HttpMessageNotReadableException
+import org.springframework.transaction.CannotCreateTransactionException
 import org.springframework.web.bind.annotation.ExceptionHandler
 import org.springframework.web.bind.annotation.RestControllerAdvice
 import org.springframework.web.context.request.WebRequest
@@ -26,6 +29,10 @@ import java.net.URI
 @RestControllerAdvice
 class ProblemDetailsAdvice : ResponseEntityExceptionHandler() {
     private val log = LoggerFactory.getLogger(ProblemDetailsAdvice::class.java)
+
+    private companion object {
+        const val RETRY_AFTER_SECONDS = "1"
+    }
 
     @ExceptionHandler(InvalidRequestException::class)
     fun invalid(e: InvalidRequestException): ProblemDetail =
@@ -49,6 +56,28 @@ class ProblemDetailsAdvice : ResponseEntityExceptionHandler() {
                 ConflictReason.INTERVAL_ALREADY_REPORTED -> "interval-conflict"
             }
         return problem(HttpStatus.CONFLICT, slug, "Reading conflicts with an existing reading", e.message ?: "Conflict")
+    }
+
+    /**
+     * Lock and statement timeouts, deadlocks and pool exhaustion are temporary conditions of the
+     * infrastructure, not statements about the reading: the client may retry the identical request.
+     * The failed transaction has already been rolled back and its connection returned to the pool.
+     */
+    @ExceptionHandler(TransientDataAccessException::class, CannotCreateTransactionException::class)
+    fun temporarilyUnavailable(e: Exception): ResponseEntity<ProblemDetail> {
+        log.warn("Request failed on a temporary database condition: {}", e.javaClass.simpleName)
+        val body =
+            problem(
+                HttpStatus.SERVICE_UNAVAILABLE,
+                "temporarily-unavailable",
+                "Temporarily unavailable",
+                "The request could not be completed right now. Retrying the same request is safe.",
+            )
+        return ResponseEntity
+            .status(HttpStatus.SERVICE_UNAVAILABLE)
+            .header(HttpHeaders.RETRY_AFTER, RETRY_AFTER_SECONDS)
+            .contentType(MediaType.APPLICATION_PROBLEM_JSON)
+            .body(body)
     }
 
     @ExceptionHandler(Exception::class)

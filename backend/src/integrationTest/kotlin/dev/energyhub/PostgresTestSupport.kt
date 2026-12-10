@@ -36,6 +36,9 @@ object PostgresTestSupport {
         return Database(url, postgres.username, postgres.password)
     }
 
+    /** A plain JDBC connection to the database the application context uses, for tests that hold locks. */
+    fun openConnection(): java.sql.Connection = java.sql.DriverManager.getConnection(postgres.jdbcUrl, postgres.username, postgres.password)
+
     fun registerConnection(registry: DynamicPropertyRegistry) {
         registry.add("spring.datasource.url", postgres::getJdbcUrl)
         registry.add("spring.datasource.username", postgres::getUsername)

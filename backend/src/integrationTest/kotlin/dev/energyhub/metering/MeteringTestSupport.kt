@@ -12,6 +12,7 @@ import java.net.http.HttpHeaders
 import java.net.http.HttpRequest
 import java.net.http.HttpResponse
 import java.time.Clock
+import java.time.Duration
 import java.time.Instant
 import java.time.ZoneOffset
 import java.util.UUID
@@ -39,7 +40,8 @@ class ApiResponse(
 class ApiClient(
     private val baseUrl: String,
 ) {
-    private val http = HttpClient.newHttpClient()
+    // Finite deadlines: a regression that blocks a request must fail the test, not hang the build.
+    private val http = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(5)).build()
 
     fun get(path: String): ApiResponse = send(HttpRequest.newBuilder(URI.create(baseUrl + path)).GET())
 
@@ -56,7 +58,7 @@ class ApiClient(
         )
 
     private fun send(request: HttpRequest.Builder): ApiResponse {
-        val response = http.send(request.build(), HttpResponse.BodyHandlers.ofString())
+        val response = http.send(request.timeout(Duration.ofSeconds(20)).build(), HttpResponse.BodyHandlers.ofString())
         return ApiResponse(response.statusCode(), response.headers(), response.body())
     }
 }
