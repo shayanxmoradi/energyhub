@@ -15,6 +15,13 @@ class ModuleBoundariesTest {
     }
 
     @Test
+    fun `the metering module is discovered in the real application`() {
+        val modules = ApplicationModules.of(EnergyHubApplication::class.java)
+
+        assertThat(modules.map { it.identifier.toString() }).containsExactly("metering")
+    }
+
+    @Test
     fun `a module using another module's public API is accepted`() {
         val modules = ApplicationModules.of("archfixtures.valid")
 
