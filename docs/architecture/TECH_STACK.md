@@ -33,6 +33,8 @@ Versions live in `gradle/libs.versions.toml`, `gradle/wrapper/gradle-wrapper.pro
 | Spring Framework | 7.0.11 | BOM |
 | Spring Modulith | 2.1.3 | Built against Boot 4.1.3 (its POM) and ArchUnit 1.4.2 |
 | Flyway (+ `flyway-database-postgresql`) | 12.4.0 | BOM; Central's 13.x is newer than Boot 4.1 manages |
+| Spring Data JPA / Hibernate | 4.1.3 / 7.4.15.Final | BOM (`spring-boot-starter-data-jpa`); `ddl-auto=validate`, open-in-view off |
+| springdoc-openapi (`starter-webmvc-api`, no Swagger UI) | 3.1.1 | Not BOM-managed; built against Boot 4.1.0 and verified by running on 4.1.3. It brings swagger-core 2.2.55 and raised the Jackson 2 BOM to 2.22.1 (BOM: 2.21.8; `jackson-annotations` is shared with Jackson 3). Application mapper stays Jackson 3.1.8. 3.2.x targets Boot 4.2 |
 | PostgreSQL JDBC | 42.7.14 | BOM |
 | PostgreSQL server image | `postgres:18.7-alpine3.25`, digest-pinned | Current stable major; 19.0 is too new. Flyway 12.4 reported no compatibility warning against 18.7 |
 | Testcontainers | 2.0.5 | BOM (module and package names changed in 2.x) |

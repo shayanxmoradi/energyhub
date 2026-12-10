@@ -1,11 +1,11 @@
 # Implementation backlog
 
-EH-001 is DONE; the owner accepted EH-002 scope during remediation, so EH-002 is READY but not started. A task becomes READY when its prerequisites are done and the owner accepts scope. The roadmap is not proof of completion. Materially revise task estimates/criteria before execution, not after declaring done.
+EH-001 is DONE; EH-002 is implemented on `feat/EH-002-metering` and in REVIEW (not merged). A task becomes READY when its prerequisites are done and the owner accepts scope. The roadmap is not proof of completion. Materially revise task estimates/criteria before execution, not after declaring done.
 
 | ID | Milestone | Outcome | Prerequisite | State |
 |---|---|---|---|---|
 | [EH-001](EH-001.md) | v0.1 | Build, module verification, local runtime skeleton | Foundation | DONE |
-| [EH-002](EH-002.md) | v0.1 | Metering with opt-in synthetic fixtures, reading submission and REST contract | 001 | READY |
+| [EH-002](EH-002.md) | v0.1 | Metering with opt-in synthetic fixtures, reading submission and REST contract | 001 | REVIEW |
 | [EH-003](EH-003.md) | v0.1 | Fixed tariff estimate, CI, first demo | 002 | PLANNED |
 | [EH-004](EH-004.md) | v0.2 | Outbox, queue and independent worker | 003 | PLANNED |
 | [EH-005](EH-005.md) | v0.2 | Retries, DLQ, recovery and replay | 004 | PLANNED |

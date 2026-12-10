@@ -1,6 +1,6 @@
 # Architecture
 
-Status: accepted design direction. Only the foundation exists (EH-001, done): a Spring Boot application with a health endpoint, PostgreSQL via Flyway and enforced module verification; no application module or feature is implemented. See [ADRs](../adr/README.md).
+Status: accepted design direction. The foundation (EH-001, done) and the `metering` module (EH-002, in review: meters, idempotent interval readings, REST API) exist; all other modules are design only. See [ADRs](../adr/README.md).
 
 ## Context and deployment evolution
 
