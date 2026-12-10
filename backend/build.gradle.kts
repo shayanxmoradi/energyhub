@@ -1,6 +1,7 @@
 plugins {
     alias(libs.plugins.kotlin.jvm)
     alias(libs.plugins.kotlin.spring)
+    alias(libs.plugins.kotlin.jpa)
     alias(libs.plugins.spring.boot)
 }
 
@@ -14,6 +15,13 @@ kotlin {
     }
 }
 
+// Hibernate needs a no-arg constructor and non-final entities; Kotlin classes are final by default.
+allOpen {
+    annotation("jakarta.persistence.Entity")
+    annotation("jakarta.persistence.Embeddable")
+    annotation("jakarta.persistence.MappedSuperclass")
+}
+
 dependencies {
     implementation(platform(libs.spring.boot.bom))
     implementation(platform(libs.spring.modulith.bom))
@@ -21,6 +29,8 @@ dependencies {
     implementation(libs.spring.boot.starter.webmvc)
     implementation(libs.spring.boot.starter.actuator)
     implementation(libs.spring.boot.starter.flyway)
+    implementation(libs.spring.boot.starter.data.jpa)
+    implementation(libs.springdoc.openapi.webmvc.api)
     implementation(libs.kotlin.reflect)
     implementation(libs.jackson.module.kotlin)
     runtimeOnly(libs.flyway.database.postgresql)

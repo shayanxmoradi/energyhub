@@ -5,6 +5,20 @@ spring:
     # Local development values (see scripts/init-local-env.sh). Both paths are optional:
     # one for runs from the repository root, one for runs from backend/.
     import: optional:file:.env[.properties],optional:file:../.env[.properties]
+  jackson:
+    mapper:
+      # A quoted number such as "5" must not be silently coerced into energyWh.
+      allow-coercion-of-scalars: false
+    deserialization:
+      # A fractional JSON number must not be silently truncated into an integer field such as energyWh.
+      accept-float-as-int: false
+  jpa:
+    open-in-view: false
+    hibernate:
+      # Flyway owns the schema; Hibernate only checks that the entities match it.
+      ddl-auto: validate
+    properties:
+      hibernate.jdbc.time_zone: UTC
   datasource:
     url: jdbc:postgresql://${ENERGYHUB_DB_HOST:localhost}:${ENERGYHUB_DB_PORT:55432}/${ENERGYHUB_DB_NAME}
     username: ${ENERGYHUB_DB_USER}
@@ -13,7 +27,15 @@ spring:
     # failure at startup, not as a configuration error.
     password: ${ENERGYHUB_DB_PASSWORD}
     hikari:
+      # Milliseconds a request waits for a free pooled connection (pool exhaustion), nothing more.
       connection-timeout: 5000
+      data-source-properties:
+        # Applied by PostgreSQL to every pooled session, in milliseconds. lock_timeout bounds a wait for a
+        # row or unique-index lock held by another transaction (the idempotent insert waits for a
+        # concurrent insert of the same key); statement_timeout is the per-statement backstop. Both abort
+        # the statement on the server, so the work is really cancelled.
+        # Worst case for one submission is about lock_timeout (one insert) plus a few quick statements.
+        options: "-c lock_timeout=${ENERGYHUB_DB_LOCK_TIMEOUT_MS:2000} -c statement_timeout=${ENERGYHUB_DB_STATEMENT_TIMEOUT_MS:5000}"
 
 server:
   # Loopback by default; the container image overrides this to 0.0.0.0.

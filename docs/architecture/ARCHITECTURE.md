@@ -1,6 +1,6 @@
 # Architecture
 
-Status: accepted design direction. Only the foundation exists (EH-001, done): a Spring Boot application with a health endpoint, PostgreSQL via Flyway and enforced module verification; no application module or feature is implemented. See [ADRs](../adr/README.md).
+Status: accepted design direction. The foundation (EH-001, done) and the `metering` module (EH-002, in review: meters, idempotent interval readings, REST API) exist; all other modules are design only. See [ADRs](../adr/README.md).
 
 ## Context and deployment evolution
 
@@ -20,7 +20,7 @@ flowchart LR
   Worker -.-> Obs
 ```
 
-This is the v0.2+ target, not a description of a running system. EH-002 uses explicitly enabled deterministic synthetic meter fixtures for local demonstrations; unknown meters return 404 and submissions never create meters. Fixture loading is disabled by default for future production environments. Meter management APIs are out of scope. EH-003 owns tariffs and the cost-estimate API. In v0.1 the API owns a synchronous local use case and directly persists submission and processed readings in one transaction. v0.2 moves processing behind the outbox/queue while keeping the public resource contract stable. The relay can initially run inside the API deployment; split it only if justified. Both deployables are independently runnable, but not a full microservice fleet.
+This is the v0.2+ target, not a description of a running system. EH-002 uses explicitly enabled deterministic synthetic meter fixtures for local demonstrations; unknown meters return 404 and submissions never create meters. Fixture loading is disabled by default for future production environments. Meter management APIs are out of scope. EH-003 owns tariffs and the cost-estimate API. In v0.1 (EH-002) the API owns a synchronous local use case that validates and durably persists a reading in one transaction; there is no downstream processing and no processing state, so a stored reading is final for EH-003. v0.2 (EH-004) introduces processing behind the outbox/queue and adds the processing state to the resource additively, keeping the existing contract compatible. The relay can initially run inside the API deployment; split it only if justified. Both deployables are independently runnable, but not a full microservice fleet.
 
 ## Repository and modules
 

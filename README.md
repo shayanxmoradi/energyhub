@@ -29,6 +29,21 @@ curl -s http://127.0.0.1:8080/actuator/health
 docker compose down                  # stop the database (add -v to also delete its data volume)
 ```
 
+### Metering API demo (local only)
+
+The API has no authentication and listens on loopback only; it must not be exposed to a network or the cloud. Demo meters are opt-in and never loaded by default. The first run against an existing database applies migration V2 permanently.
+
+```sh
+ENERGYHUB_METERING_FIXTURES_ENABLED=true ./gradlew :backend:bootRun
+M=00000000-0000-4000-8000-000000000001     # fixture meters: ...0001, ...0002, ...0003
+curl -si -X POST http://127.0.0.1:8080/api/v1/meters/$M/readings -H 'Content-Type: application/json' \
+  -d '{"readingId":"11111111-1111-4111-8111-111111111111","intervalStart":"2026-12-01T10:00:00Z","intervalEnd":"2026-12-01T10:15:00Z","energyWh":250}'   # 201 + Location; repeat: 200; changed energyWh: 409
+curl -s "http://127.0.0.1:8080/api/v1/meters/$M/readings?size=10"                                     # history, oldest first
+curl -s http://127.0.0.1:8080/v3/api-docs                                                              # OpenAPI document
+```
+
+Unknown meters return 404 and are never created. `from` (inclusive) and `to` (exclusive) are compared exactly with the stored values, whatever sub-microsecond precision is given. A request that waits on a database lock gets `503` with `Retry-After` after `ENERGYHUB_DB_LOCK_TIMEOUT_MS` (default 2000) and may be retried identically; `ENERGYHUB_DB_STATEMENT_TIMEOUT_MS` (default 5000) caps each statement. Errors are `application/problem+json`. Rules and decisions: [EH-002](docs/tasks/EH-002.md).
+
 Container image (optional): `docker build -f backend/Dockerfile -t energyhub-backend .`. Inside a container set `ENERGYHUB_DB_HOST=postgres` and the `ENERGYHUB_DB_*` variables, and publish the port to loopback only (`-p 127.0.0.1:8080:8080`).
 
 Versions are defined in `gradle/libs.versions.toml` and explained in [the technology stack](docs/architecture/TECH_STACK.md). Port 55432 is used because 5432 is commonly taken by another local PostgreSQL; change `ENERGYHUB_DB_PORT` in `.env` if needed.
