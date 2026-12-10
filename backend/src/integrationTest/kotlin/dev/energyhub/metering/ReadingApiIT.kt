@@ -296,6 +296,34 @@ class ReadingApiIT {
     }
 
     @Test
+    fun `an earlier reading arriving between two page requests shifts later pages, which is documented behaviour`() {
+        val meter = jdbc.insertMeter()
+        listOf(41, 42, 43).forEach { api.post(readingsPath(meter), Payloads.reading(n = it)) }
+
+        val firstPage =
+            api
+                .get(
+                    "${readingsPath(meter)}?page=0&size=2",
+                ).json
+                .path("items")
+                .values()
+                .map { it.path("intervalStart").asString() }
+        api.post(readingsPath(meter), Payloads.reading(n = 40))
+        val secondPage =
+            api
+                .get(
+                    "${readingsPath(meter)}?page=1&size=2",
+                ).json
+                .path("items")
+                .values()
+                .map { it.path("intervalStart").asString() }
+
+        // Offset pagination has no snapshot: 10:15 is returned twice because 10:00 arrived in between.
+        assertThat(firstPage).containsExactly("2026-12-01T10:15:00Z", "2026-12-01T10:30:00Z")
+        assertThat(secondPage).containsExactly("2026-12-01T10:30:00Z", "2026-12-01T10:45:00Z")
+    }
+
+    @Test
     fun `paging and range parameters are bounded`() {
         val meter = jdbc.insertMeter()
         val path = readingsPath(meter)

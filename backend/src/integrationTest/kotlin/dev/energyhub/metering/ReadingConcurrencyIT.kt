@@ -63,11 +63,12 @@ class ReadingConcurrencyIT {
     }
 
     @Test
-    fun `concurrent submissions reusing a reading id with different data produce one winner`() {
+    fun `concurrent submissions reusing a reading id for different intervals produce one winner`() {
         val meter = jdbc.insertMeter()
         val id = UUID.randomUUID()
 
-        val responses = fireTogether((0 until 8).map { Payloads.reading(id, n = 40, energyWh = 100L + it) }, meter)
+        // Distinct intervals: only the (meter, reading id) key can arbitrate this race.
+        val responses = fireTogether((0 until 8).map { Payloads.reading(id, n = 40 + it, energyWh = 100L + it) }, meter)
 
         assertThat(responses.count { it.status == 201 }).isEqualTo(1)
         assertThat(responses.count { it.status == 409 }).isEqualTo(7)
